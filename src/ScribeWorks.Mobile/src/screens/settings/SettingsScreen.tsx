@@ -20,44 +20,47 @@ export function SettingsScreen() {
       testID={screenTestIds.settings}
     >
       <ScreenHeading title="Settings" />
-      <View style={[styles.search, { backgroundColor: colors.panel, borderColor: colors.edge }]}>
-        <Icon name="search" color={colors.inkMuted} size={20} />
-        <TextInput
-          testID="settings-search"
-          accessibilityLabel="Search settings"
-          placeholder="Search settings"
-          placeholderTextColor={colors.inkMuted}
-          value={query}
-          onChangeText={setQuery}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          style={[styles.input, type.body, { color: colors.ink }]}
-        />
-        {query.length > 0 ? (
-          <IconButton
-            testID="settings-search-clear"
-            icon="close"
-            size={20}
-            accessibilityLabel="Clear search"
-            onPress={() => setQuery('')}
+      <View style={styles.body}>
+        <View style={[styles.search, { backgroundColor: colors.panel, borderColor: colors.edge }]}>
+          <Icon name="search" color={colors.inkMuted} size={20} />
+          <TextInput
+            testID="settings-search"
+            accessibilityLabel="Search settings"
+            placeholder="Search settings"
+            placeholderTextColor={colors.inkMuted}
+            value={query}
+            onChangeText={setQuery}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            style={[styles.input, type.body, { color: colors.ink }]}
           />
-        ) : null}
+          {query.length > 0 ? (
+            <IconButton
+              testID="settings-search-clear"
+              icon="close"
+              size={20}
+              accessibilityLabel="Clear search"
+              onPress={() => setQuery('')}
+            />
+          ) : null}
+        </View>
+        {searching ? (
+          <SettingsSearchResults query={query} />
+        ) : (
+          <>
+            <AccountCard />
+            <SettingsGroupList />
+          </>
+        )}
       </View>
-      {searching ? (
-        <SettingsSearchResults query={query} />
-      ) : (
-        <>
-          <AccountCard />
-          <SettingsGroupList />
-        </>
-      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.edge, paddingBottom: space.xl },
+  content: { paddingBottom: space.xl },
+  body: { paddingHorizontal: space.edge },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
