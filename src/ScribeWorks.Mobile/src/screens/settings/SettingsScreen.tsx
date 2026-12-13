@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Icon, IconButton, ScreenHeading, radius, size, space, type, useTheme } from '../../theme';
 import { screenTestIds } from '../screenTestIds';
 import { AccountCard } from './AccountCard';
@@ -12,6 +12,7 @@ export function SettingsScreen() {
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
+  const heading = <ScreenHeading title="Settings" />;
   return (
     <ScrollView
       style={{ backgroundColor: colors.ground }}
@@ -19,48 +20,46 @@ export function SettingsScreen() {
       keyboardShouldPersistTaps="handled"
       testID={screenTestIds.settings}
     >
-      <ScreenHeading title="Settings" />
-      <View style={styles.body}>
-        <View style={[styles.search, { backgroundColor: colors.panel, borderColor: colors.edge }]}>
-          <Icon name="search" color={colors.inkMuted} size={20} />
-          <TextInput
-            testID="settings-search"
-            accessibilityLabel="Search settings"
-            placeholder="Search settings"
-            placeholderTextColor={colors.inkMuted}
-            value={query}
-            onChangeText={setQuery}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-            style={[styles.input, type.body, { color: colors.ink }]}
+      {Platform.OS === 'ios' ? <View style={styles.iosHeading}>{heading}</View> : heading}
+      <View style={[styles.search, { backgroundColor: colors.panel, borderColor: colors.edge }]}>
+        <Icon name="search" color={colors.inkMuted} size={20} />
+        <TextInput
+          testID="settings-search"
+          accessibilityLabel="Search settings"
+          placeholder="Search settings"
+          placeholderTextColor={colors.inkMuted}
+          value={query}
+          onChangeText={setQuery}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          style={[styles.input, type.body, { color: colors.ink }]}
+        />
+        {query.length > 0 ? (
+          <IconButton
+            testID="settings-search-clear"
+            icon="close"
+            size={20}
+            accessibilityLabel="Clear search"
+            onPress={() => setQuery('')}
           />
-          {query.length > 0 ? (
-            <IconButton
-              testID="settings-search-clear"
-              icon="close"
-              size={20}
-              accessibilityLabel="Clear search"
-              onPress={() => setQuery('')}
-            />
-          ) : null}
-        </View>
-        {searching ? (
-          <SettingsSearchResults query={query} />
-        ) : (
-          <>
-            <AccountCard />
-            <SettingsGroupList />
-          </>
-        )}
+        ) : null}
       </View>
+      {searching ? (
+        <SettingsSearchResults query={query} />
+      ) : (
+        <>
+          <AccountCard />
+          <SettingsGroupList />
+        </>
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: space.xl },
-  body: { paddingHorizontal: space.edge },
+  content: { paddingHorizontal: space.edge, paddingBottom: space.xl },
+  iosHeading: { marginHorizontal: -space.edge },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
